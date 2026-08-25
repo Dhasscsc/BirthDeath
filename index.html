@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>பிறப்பு / இறப்புச் சான்றிதழ் விண்ணப்பப் படிவம்</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --secondary: #2563eb;
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg); padding: 20px; max-width: 1500px; margin: 0 auto; display: flex; gap: 20px; }
+        
+        .form-container { flex: 1.3; background: var(--surface); padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .sidebar { flex: 0.7; background: var(--surface); padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); max-height: 90vh; display: flex; flex-direction: column; }
+        
+        header { text-align: center; margin-bottom: 20px; padding: 10px; border-bottom: 2px solid var(--secondary); }
+        header h1 { color: var(--secondary); font-size: 1.6rem; }
+        
+        h2 { color: var(--primary); margin-bottom: 15px; font-size: 1.2rem; background: #e2e8f0; padding: 6px 10px; border-radius: 4px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 15px; }
+        .form-group { display: flex; flex-direction: column; gap: 4px; }
+        .full-width { grid-column: span 2; }
+        
+        label { font-weight: 600; font-size: 0.9rem; color: #334155; }
+        input, select, textarea { padding: 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.95rem; }
+        input:focus, select:focus, textarea:focus { border-color: var(--secondary); outline: none; }
+        
+        .declaration-box { background: #fffbeb; border-left: 4px solid #d97706; padding: 12px; margin-bottom: 15px; font-size: 0.85rem; line-height: 1.5; color: #451a03; }
+        
+        .btn-group { display: flex; gap: 10px; }
+        button { padding: 12px; border: none; border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer; color: white; background: var(--secondary); flex: 1; }
+        button:hover { background: #1d4ed8; }
+        .btn-reset { background: #64748b; display: none; }
+        .btn-reset:hover { background: #475569; }
+        
+        .blank-print-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; padding: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; }
+        .btn-blank { background: var(--success); font-size: 0.9rem; padding: 8px; width: 100%; }
+        .btn-blank:hover { background: #15803d; }
+
+        .history-list { overflow-y: auto; flex: 1; margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+        .history-item { border: 1px solid var(--border); padding: 12px; border-radius: 6px; background: #f8fafc; transition: all 0.2s; display: flex; justify-content: space-between; align-items: center; }
+        .history-item:hover { border-color: var(--secondary); background: #f1f5f9; }
+        .history-info { cursor: pointer; flex: 1; }
+        .history-actions { display: flex; gap: 6px; }
+        .btn-action { padding: 6px 10px; font-size: 0.8rem; border-radius: 4px; border: none; cursor: pointer; color: white; }
+        .btn-edit { background: var(--warning); }
+        .btn-edit:hover { background: #b45309; }
+        .btn-delete { background: var(--danger); }
+        .btn-delete:hover { background: #b91c1c; }
+
+        .search-box { padding: 8px; margin-bottom: 15px; border: 1px solid var(--border); border-radius: 4px; width: 100%; }
+
+        .ta-field { display: flex; flex-direction: column; gap: 4px; }
+        .hidden-lang { display: none !important; }
+        
+        /* Dynamic Sections */
+        #spouseSection, #ageSection { display: none; background: #f1f5f9; padding: 12px; border-radius: 6px; border: 1px dashed var(--secondary); }
+
+        /* Editing Banner */
+        .editing-banner { display: none; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 8px 12px; border-radius: 4px; margin-bottom: 15px; font-weight: bold; font-size: 0.9rem; }
+
+        /* PRINT STYLES - 100% BOLD FOR ALL ELEMENTS */
+        #print-area { display: none; }
+        @media print {
+            html, body { background: #fff !important; background-color: #fff !important; }
+            body * { visibility: hidden; }
+            #print-area, #print-area * { 
+                visibility: visible; 
+                font-weight: bold !important; 
+            }
+            #print-area { 
+                display: block !important; 
+                position: absolute; 
+                left: 0; 
+                top: 0; 
+                width: 100%; 
+                padding: 10px 15px !important; 
+                background: #fff !important; 
+                color: #000 !important; 
+            }
+            .p-header { text-align: center; margin-bottom: 15px; line-height: 1.3; }
+            .p-header h1 { font-size: 1.6rem; font-weight: bold !important; text-decoration: underline; text-transform: uppercase; }
+            
+            .p-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95rem; background: #fff !important; }
+            .p-table th, .p-table td { 
+                border: 1px solid #000 !important; 
+                padding: 10px 8px !important; 
+                text-align: left; 
+                vertical-align: middle; 
+                background: #fff !important; 
+                color: #000 !important; 
+                height: 38px; 
+                font-weight: bold !important;
+            }
+            .p-table th { font-weight: bold !important; text-align: center; background: #f2f2f2 !important; }
+            
+            .p-decl { margin-top: 25px; font-size: 0.85rem; line-height: 1.4; text-align: justify; border: 1px solid #000 !important; padding: 10px; border-radius: 4px; background: #fff !important; font-weight: bold !important; }
+            .p-footer { display: flex; justify-content: space-between; margin-top: 50px; font-size: 1rem; font-weight: bold !important; }
+            
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; box-shadow: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT: FORM ENTRY -->
+    <div class="form-container">
+        <header>
+            <h1 id="mainTitle">பிறப்புச் சான்றிதழ் விண்ணப்பப் படிவம்</h1>
+        </header>
+
+        <div id="editingBanner" class="editing-banner">
+            ✏️ நீங்கள் தற்போது பதிவு செய்த படிவத்தை திருத்தி (Edit) வருகிறீர்கள்.
+        </div>
+
+        <h2>விண்ணப்ப விபரங்கள் (Data Entry)</h2>
+        <form id="certForm">
+            <input type="hidden" id="editId" value="">
+
+            <div class="grid">
+                <!-- சான்றிதழ் வகை மற்றும் காலத் தேர்வு -->
+                <div class="form-group">
+                    <label>சான்றிதழ் வகை (Certificate Type):</label>
+                    <select id="certType" required onchange="handleCertTypeChange()">
+                        <option value="Birth Certificate">பிறப்புச் சான்றிதழ் (Birth Certificate)</option>
+                        <option value="Death Certificate">இறப்புச் சான்றிதழ் (Death Certificate)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>படிவக் காலம் (Form Period):</label>
+                    <select id="formPeriod" required onchange="handlePeriodChange()">
+                        <option value="new">புதியது (2018-க்குப் பின் - தமிழ் & ஆங்கிலம்)</option>
+                        <option value="old">பழையது (2018-க்கு முன் - ஆங்கிலம் மட்டும்)</option>
+                    </select>
+                </div>
+
+                <!-- 1. NAME -->
+                <div class="form-group">
+                    <label id="lblMainNameEn">NAME (English):</label>
+                    <input type="text" id="nameEn" required style="text-transform: uppercase;">
+                </div>
+                <div class="form-group ta-field">
+                    <label id="lblMainNameTa">பெயர் (Tamil):</label>
+                    <input type="text" id="nameTa" required>
+                </div>
+
+                <!-- 2. D.O.B / D.O.D -->
+                <div class="form-group full-width">
+                    <label id="lblDate">D.O.B (Date of Birth):</label>
+                    <input type="date" id="eventDate" required>
+                </div>
+
+                <!-- DYNAMIC ADDITION: AGE AT DEATH SECTION -->
+                <div id="ageSection" class="full-width">
+                    <div class="grid" style="margin-bottom: 0;">
+                        <div class="form-group">
+                            <label>AGE AT DEATH (English):</label>
+                            <input type="text" id="ageEn" placeholder="e.g. 65 YEARS">
+                        </div>
+                        <div class="form-group ta-field" id="ageTaGroup">
+                            <label>இறக்கும் போது உள்ள வயது (Tamil):</label>
+                            <input type="text" id="ageTa" placeholder="எ.கா. 65 வயது">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. SEX -->
+                <div class="form-group">
+                    <label>SEX (English):</label>
+                    <select id="genderEn" required>
+                        <option value="MALE">MALE</option>
+                        <option value="FEMALE">FEMALE</option>
+                        <option value="TRANSGENDER">TRANSGENDER</option>
+                    </select>
+                </div>
+                <div class="form-group ta-field">
+                    <label>பாலினம் (Tamil):</label>
+                    <select id="genderTa" required>
+                        <option value="ஆண்">ஆண்</option>
+                        <option value="பெண்">பெண்</option>
+                        <option value="திருநங்கை/திருநம்பி">திருநங்கை/திருநம்பி</option>
+                    </select>
+                </div>
+
+                <!-- 4. FATHER NAME -->
+                <div class="form-group">
+                    <label>FATHER NAME (English):</label>
+                    <input type="text" id="fatherEn" required style="text-transform: uppercase;">
+                </div>
+                <div class="form-group ta-field">
+                    <label>தந்தையின் பெயர் (Tamil):</label>
+                    <input type="text" id="fatherTa" required>
+                </div>
+
+                <!-- 5. MOTHER NAME -->
+                <div class="form-group">
+                    <label>MOTHER NAME (English):</label>
+                    <input type="text" id="motherEn" required style="text-transform: uppercase;">
+                </div>
+                <div class="form-group ta-field">
+                    <label>தாயாரின் பெயர் (Tamil):</label>
+                    <input type="text" id="motherTa" required>
+                </div>
+
+                <!-- DYNAMIC ADDITION: HUSBAND / WIFE SECTION FOR DEATH CERTIFICATE -->
+                <div id="spouseSection" class="full-width">
+                    <div class="grid" style="margin-bottom: 0;">
+                        <div class="form-group full-width">
+                            <label>உறவுமுறை (Spouse Type):</label>
+                            <select id="spouseType" onchange="updateSpouseLabels()">
+                                <option value="HUSBAND NAME">கணவர் (Husband)</option>
+                                <option value="WIFE NAME">மனைவி (Wife)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label id="lblSpouseEn">HUSBAND NAME (English):</label>
+                            <input type="text" id="spouseEn" style="text-transform: uppercase;">
+                        </div>
+                        <div class="form-group ta-field" id="spouseTaGroup">
+                            <label id="lblSpouseTa">கணவர் பெயர் (Tamil):</label>
+                            <input type="text" id="spouseTa">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. ADDRESS -->
+                <div class="form-group">
+                    <label>ADDRESS (English):</label>
+                    <textarea id="addressEn" rows="2" required placeholder="Address in English"></textarea>
+                </div>
+                <div class="form-group ta-field">
+                    <label>முகவரி (Tamil):</label>
+                    <textarea id="addressTa" rows="2" required placeholder="முகவரி தமிழில்"></textarea>
+                </div>
+            </div>
+
+            <div class="declaration-box">
+                <strong>✍️ சுய உறுதிமொழி (Declaration):</strong><br>
+                இங்கு சமர்ப்பிக்கப்பட்டுள்ள விபரங்கள் அனைத்தும் நான் அறிந்த வரையில் உண்மை என்று உறுதியளிக்கிறேன்.
+            </div>
+
+            <div class="btn-group">
+                <button type="submit" id="btnSubmit">💾 விண்ணப்பத்தை சேமி & பிரிண்ட் எடு</button>
+                <button type="button" class="btn-reset" id="btnReset" onclick="resetFormState()">❌ ரத்து செய்</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- RIGHT: SIDEBAR -->
+    <div class="sidebar">
+        <h2>அச்சு வசதிகள்</h2>
+        <div class="blank-print-box">
+            <button type="button" class="btn-blank" onclick="printBlankForm('Birth Certificate')">🖨️ வெற்று பிறப்பு படிவம் (Blank Birth)</button>
+            <button type="button" class="btn-blank" onclick="printBlankForm('Death Certificate')" style="background:#dc2626;">🖨️ வெற்று இறப்பு படிவம் (Blank Death)</button>
+        </div>
+
+        <h2>பதிவு செய்யப்பட்ட விண்ணப்பங்கள்</h2>
+        <input type="text" id="search" class="search-box" placeholder="பெயர் மூலம் தேட..." oninput="loadData()">
+        <div class="history-list" id="historyList"></div>
+    </div>
+
+    <!-- PRINT LAYOUT AREA -->
+    <div id="print-area">
+        <div class="p-header">
+            <h1 id="pMainHeader">பிறப்புச் சான்றிதழ் விண்ணப்பப் படிவம்</h1>
+        </div>
+
+        <table class="p-table">
+            <thead>
+                <tr>
+                    <th style="width: 25%;">Details</th>
+                    <th style="width: 37%;">English</th>
+                    <th style="width: 38%;" id="pThTamil">Tamil</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong id="pLabelName">NAME</strong></td>
+                    <td id="pNameEn" style="text-transform: uppercase;"></td>
+                    <td id="pNameTa" class="p-ta-col"></td>
+                </tr>
+                <tr>
+                    <td><strong id="pLabelDate">D.O.B</strong></td>
+                    <td id="pEventDate" colspan="2" style="text-align: left; padding-left: 15px;"></td>
+                </tr>
+                <!-- Conditional Age Row for Print -->
+                <tr id="pAgeRow" style="display: none;">
+                    <td><strong>AGE AT DEATH</strong></td>
+                    <td id="pAgeEn" style="text-transform: uppercase;"></td>
+                    <td id="pAgeTa" class="p-ta-col"></td>
+                </tr>
+                <tr>
+                    <td><strong>SEX</strong></td>
+                    <td id="pGenderEn"></td>
+                    <td id="pGenderTa" class="p-ta-col"></td>
+                </tr>
+                <tr>
+                    <td><strong>FATHER NAME</strong></td>
+                    <td id="pFatherEn" style="text-transform: uppercase;"></td>
+                    <td id="pFatherTa" class="p-ta-col"></td>
+                </tr>
+                <tr>
+                    <td><strong>MOTHER NAME</strong></td>
+                    <td id="pMotherEn" style="text-transform: uppercase;"></td>
+                    <td id="pMotherTa" class="p-ta-col"></td>
+                </tr>
+                <!-- Conditional Spouse Row for Print -->
+                <tr id="pSpouseRow" style="display: none;">
+                    <td><strong id="pLabelSpouse">HUSBAND NAME</strong></td>
+                    <td id="pSpouseEn" style="text-transform: uppercase;"></td>
+                    <td id="pSpouseTa" class="p-ta-col"></td>
+                </tr>
+                <tr>
+                    <td><strong>ADDRESS</strong></td>
+                    <td id="pAddressEn" style="line-height: 1.4;"></td>
+                    <td id="pAddressTa" class="p-ta-col" style="line-height: 1.4;"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="p-decl">
+            <strong>Declaration:</strong> I hereby declare that all the details furnished above are true to the best of my knowledge.
+        </div>
+
+        <div class="p-footer">
+            <div><strong>Date:</strong> <span id="pCurrentDate"></span></div>
+            <div><strong>Signature</strong></div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        let db;
+        const request = indexedDB.open("CertFormDB", 2);
+        
+        request.onupgradeneeded = (e) => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains("certs")) {
+                db.createObjectStore("certs", { keyPath: "id", autoIncrement: true });
+            }
+        };
+        request.onsuccess = (e) => { db = e.target.result; loadData(); };
+
+        // Handle Type Change (Birth / Death)
+        function handleCertTypeChange() {
+            const type = document.getElementById('certType').value;
+            const isBirth = (type === "Birth Certificate");
+            
+            document.getElementById('mainTitle').innerText = isBirth ? "பிறப்புச் சான்றிதழ் விண்ணப்பப் படிவம்" : "இறப்புச் சான்றிதழ் விண்ணப்பப் படிவம்";
+            
+            document.getElementById('lblMainNameEn').innerText = isBirth ? "NAME (English):" : "DECEASED NAME (English):";
+            document.getElementById('lblMainNameTa').innerText = isBirth ? "பெயர் (Tamil):" : "இறந்தவர் பெயர் (Tamil):";
+            document.getElementById('lblDate').innerText = isBirth ? "D.O.B (Date of Birth):" : "D.O.D (Date of Death):";
+            
+            const spouseSection = document.getElementById('spouseSection');
+            const ageSection = document.getElementById('ageSection');
+            
+            if(isBirth) {
+                spouseSection.style.display = 'none';
+                ageSection.style.display = 'none';
+                document.getElementById('spouseEn').removeAttribute('required');
+                document.getElementById('spouseTa').removeAttribute('required');
+                document.getElementById('ageEn').removeAttribute('required');
+                document.getElementById('ageTa').removeAttribute('required');
+            } else {
+                spouseSection.style.display = 'block';
+                ageSection.style.display = 'block';
+                document.getElementById('spouseEn').setAttribute('required', 'required');
+                document.getElementById('ageEn').setAttribute('required', 'required');
+                handlePeriodChange();
+            }
+        }
+
+        // Update Spouse Inputs Text (Husband / Wife)
+        function updateSpouseLabels() {
+            const spouseType = document.getElementById('spouseType').value;
+            if(spouseType === "HUSBAND NAME") {
+                document.getElementById('lblSpouseEn').innerText = "HUSBAND NAME (English):";
+                document.getElementById('lblSpouseTa').innerText = "கணவர் பெயர் (Tamil):";
+            } else {
+                document.getElementById('lblSpouseEn').innerText = "WIFE NAME (English):";
+                document.getElementById('lblSpouseTa').innerText = "மனைவி பெயர் (Tamil):";
+            }
+        }
+
+        // Handle Language Period (2018 New vs Old)
+        function handlePeriodChange() {
+            const period = document.getElementById('formPeriod').value;
+            const certType = document.getElementById('certType').value;
+            const taFields = document.querySelectorAll('.ta-field');
+            
+            taFields.forEach(field => {
+                const input = field.querySelector('input, select, textarea');
+                
+                if (period === 'old') {
+                    field.classList.add('hidden-lang');
+                    if(input) input.removeAttribute('required');
+                } else {
+                    if((field.id === 'spouseTaGroup' || field.id === 'ageTaGroup') && certType === 'Birth Certificate') {
+                        field.classList.add('hidden-lang');
+                        if(input) input.removeAttribute('required');
+                    } else {
+                        field.classList.remove('hidden-lang');
+                        if(input) input.setAttribute('required', 'required');
+                    }
+                }
+            });
+        }
+
+        // Save or Update Form
+        document.getElementById('certForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editId').value;
+            const period = document.getElementById('formPeriod').value;
+            const certType = document.getElementById('certType').value;
+            const isDeath = (certType === "Death Certificate");
+            
+            const record = {
+                certType: certType,
+                period: period,
+                nameEn: document.getElementById('nameEn').value,
+                nameTa: period === 'new' ? document.getElementById('nameTa').value : '',
+                eventDate: document.getElementById('eventDate').value,
+                
+                hasAge: isDeath,
+                ageEn: isDeath ? document.getElementById('ageEn').value : '',
+                ageTa: (isDeath && period === 'new') ? document.getElementById('ageTa').value : '',
+
+                genderEn: document.getElementById('genderEn').value,
+                genderTa: period === 'new' ? document.getElementById('genderTa').value : '',
+                fatherEn: document.getElementById('fatherEn').value,
+                fatherTa: period === 'new' ? document.getElementById('fatherTa').value : '',
+                motherEn: document.getElementById('motherEn').value,
+                motherTa: period === 'new' ? document.getElementById('motherTa').value : '',
+                
+                hasSpouse: isDeath,
+                spouseType: isDeath ? document.getElementById('spouseType').value : '',
+                spouseEn: isDeath ? document.getElementById('spouseEn').value : '',
+                spouseTa: (isDeath && period === 'new') ? document.getElementById('spouseTa').value : '',
+                
+                addressEn: document.getElementById('addressEn').value,
+                addressTa: period === 'new' ? document.getElementById('addressTa').value : '',
+                date: new Date().toLocaleDateString('en-GB')
+            };
+
+            if (editId) {
+                record.id = Number(editId);
+            }
+
+            const tx = db.transaction("certs", "readwrite");
+            const store = tx.objectStore("certs");
+
+            if (editId) {
+                store.put(record);
+            } else {
+                store.add(record);
+            }
+            
+            tx.oncomplete = () => {
+                alert(editId ? "விண்ணப்பம் வெற்றிகரமாக மாற்றப்பட்டது!" : "விண்ணப்பம் வெற்றிகரமாகச் சேமிக்கப்பட்டது!");
+                loadData();
+                printApplication(record);
+                resetFormState();
+            };
+        });
+
+        // Edit Existing Record
+        function editRecord(id) {
+            const tx = db.transaction("certs", "readonly");
+            const store = tx.objectStore("certs");
+            const req = store.get(id);
+
+            req.onsuccess = (e) => {
+                const v = e.target.result;
+                if (!v) return;
+
+                document.getElementById('editId').value = v.id;
+                document.getElementById('certType').value = v.certType;
+                handleCertTypeChange();
+
+                document.getElementById('formPeriod').value = v.period;
+                handlePeriodChange();
+
+                document.getElementById('nameEn').value = v.nameEn || '';
+                document.getElementById('nameTa').value = v.nameTa || '';
+                document.getElementById('eventDate').value = v.eventDate || '';
+                
+                if (v.hasAge) {
+                    document.getElementById('ageEn').value = v.ageEn || '';
+                    document.getElementById('ageTa').value = v.ageTa || '';
+                }
+
+                document.getElementById('genderEn').value = v.genderEn || 'MALE';
+                document.getElementById('genderTa').value = v.genderTa || 'ஆண்';
+                document.getElementById('fatherEn').value = v.fatherEn || '';
+                document.getElementById('fatherTa').value = v.fatherTa || '';
+                document.getElementById('motherEn').value = v.motherEn || '';
+                document.getElementById('motherTa').value = v.motherTa || '';
+
+                if (v.hasSpouse) {
+                    document.getElementById('spouseType').value = v.spouseType || 'HUSBAND NAME';
+                    updateSpouseLabels();
+                    document.getElementById('spouseEn').value = v.spouseEn || '';
+                    document.getElementById('spouseTa').value = v.spouseTa || '';
+                }
+
+                document.getElementById('addressEn').value = v.addressEn || '';
+                document.getElementById('addressTa').value = v.addressTa || '';
+
+                // UI Update for Edit mode
+                document.getElementById('editingBanner').style.display = 'block';
+                document.getElementById('btnSubmit').innerText = "🔄 மாற்றங்களைப் புதுப்பி & பிரிண்ட் எடு";
+                document.getElementById('btnReset').style.display = 'block';
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+        }
+
+        // Delete Record
+        function deleteRecord(id) {
+            if (confirm("இந்த ஆவணத்தை நிச்சயமாக நீக்க விரும்புகிறீர்களா?")) {
+                const tx = db.transaction("certs", "readwrite");
+                tx.objectStore("certs").delete(id);
+                tx.oncomplete = () => {
+                    loadData();
+                    if (document.getElementById('editId').value == id) {
+                        resetFormState();
+                    }
+                };
+            }
+        }
+
+        // Reset Form State
+        function resetFormState() {
+            document.getElementById('certForm').reset();
+            document.getElementById('editId').value = "";
+            document.getElementById('editingBanner').style.display = 'none';
+            document.getElementById('btnSubmit').innerText = "💾 விண்ணப்பத்தை சேமி & பிரிண்ட் எடு";
+            document.getElementById('btnReset').style.display = 'none';
+            handleCertTypeChange();
+            handlePeriodChange();
+        }
+
+        // Load Saved Data
+        function loadData() {
+            const searchQ = document.getElementById('search').value.toLowerCase();
+            const list = document.getElementById('historyList');
+            list.innerHTML = "";
+
+            db.transaction("certs", "readonly").objectStore("certs").openCursor(null, "prev").onsuccess = (e) => {
+                const cursor = e.target.result;
+                if(cursor) {
+                    const v = cursor.value;
+                    if(v.nameEn.toLowerCase().includes(searchQ)) {
+                        const div = document.createElement('div');
+                        div.className = "history-item";
+                        div.innerHTML = `
+                            <div class="history-info" onclick="printApplicationById(${v.id})">
+                                <strong>${v.nameEn}</strong> ${v.nameTa ? '/ ' + v.nameTa : ''}<br>
+                                <small>📄 ${v.certType} | 📅 ${v.date}</small>
+                            </div>
+                            <div class="history-actions">
+                                <button type="button" class="btn-action btn-edit" onclick="editRecord(${v.id})" title="திருத்து">✏️ Edit</button>
+                                <button type="button" class="btn-action btn-delete" onclick="deleteRecord(${v.id})" title="நீக்கு">🗑️</button>
+                            </div>
+                        `;
+                        list.appendChild(div);
+                    }
+                    cursor.continue();
+                }
+            };
+        }
+
+        function printApplicationById(id) {
+            const tx = db.transaction("certs", "readonly");
+            tx.objectStore("certs").get(id).onsuccess = (e) => {
+                if (e.target.result) printApplication(e.target.result);
+            };
+        }
+
+        // Print Function
+        function printApplication(v) {
+            const isNew = (v.period === 'new');
+            const isBirth = (v.certType === "Birth Certificate");
+            
+            document.getElementById('pMainHeader').innerText = isBirth ? "Birth Certificate Details" : "Death Certificate Details";
+            document.getElementById('pLabelName').innerText = isBirth ? "NAME" : "DECEASED NAME";
+            document.getElementById('pLabelDate').innerText = isBirth ? "D.O.B" : "D.O.D";
+
+            const taCols = document.querySelectorAll('.p-ta-col');
+            const thTamil = document.getElementById('pThTamil');
+            
+            if (isNew) {
+                thTamil.style.display = 'table-cell';
+                taCols.forEach(col => col.style.display = 'table-cell');
+            } else {
+                thTamil.style.display = 'none';
+                taCols.forEach(col => col.style.display = 'none');
+            }
+
+            document.getElementById('pNameEn').innerText = v.nameEn;
+            document.getElementById('pNameTa').innerText = v.nameTa || '';
+            document.getElementById('pEventDate').innerText = v.eventDate ? v.eventDate.split('-').reverse().join('/') : '';
+            
+            const pAgeRow = document.getElementById('pAgeRow');
+            if(v.hasAge) {
+                pAgeRow.style.display = 'table-row';
+                document.getElementById('pAgeEn').innerText = v.ageEn || '';
+                document.getElementById('pAgeTa').innerText = v.ageTa || '';
+            } else {
+                pAgeRow.style.display = 'none';
+            }
+
+            document.getElementById('pGenderEn').innerText = v.genderEn;
+            document.getElementById('pGenderTa').innerText = v.genderTa || '';
+            document.getElementById('pFatherEn').innerText = v.fatherEn;
+            document.getElementById('pFatherTa').innerText = v.fatherTa || '';
+            document.getElementById('pMotherEn').innerText = v.motherEn;
+            document.getElementById('pMotherTa').innerText = v.motherTa || '';
+            
+            const pSpouseRow = document.getElementById('pSpouseRow');
+            if(v.hasSpouse) {
+                pSpouseRow.style.display = 'table-row';
+                document.getElementById('pLabelSpouse').innerText = v.spouseType;
+                document.getElementById('pSpouseEn').innerText = v.spouseEn;
+                document.getElementById('pSpouseTa').innerText = v.spouseTa || '';
+            } else {
+                pSpouseRow.style.display = 'none';
+            }
+            
+            document.getElementById('pAddressEn').innerText = v.addressEn;
+            document.getElementById('pAddressTa').innerText = v.addressTa || '';
+            document.getElementById('pCurrentDate').innerText = v.date || new Date().toLocaleDateString('en-GB');
+
+            window.print();
+        }
+
+        // Print Blank Form
+        function printBlankForm(targetType) {
+            const currentPeriod = document.getElementById('formPeriod').value;
+            const isDeath = (targetType === "Death Certificate");
+            const blankRecord = {
+                certType: targetType,
+                period: currentPeriod,
+                nameEn: "", nameTa: "", eventDate: "",
+                hasAge: isDeath, ageEn: "", ageTa: "",
+                genderEn: "", genderTa: "",
+                fatherEn: "", fatherTa: "", motherEn: "", motherTa: "",
+                hasSpouse: isDeath,
+                spouseType: isDeath ? document.getElementById('spouseType').value : '',
+                spouseEn: "", spouseTa: "",
+                addressEn: "", addressTa: "", date: new Date().toLocaleDateString('en-GB')
+            };
+            printApplication(blankRecord);
+        }
+    </script>
+</body>
+</html>
